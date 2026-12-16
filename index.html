@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#203c36">
+<meta name="description" content="Aplikasi invoice Nandur Nuansa">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Invoice — Nandur Nuansa</title>
+<style>
+:root{--ink:#203c36;--muted:#68736f;--line:#dfe5e1;--paper:#fff;--bg:#f2f5f3}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;color:#202824}
+header{background:var(--ink);color:white;padding:18px max(18px,calc((100% - 1100px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header strong{letter-spacing:.08em}header span{font-size:12px;opacity:.8}
+main{max-width:1100px;margin:22px auto;padding:0 16px;display:grid;grid-template-columns:350px 1fr;gap:20px}
+.panel,.invoice{background:white;border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:0 4px 18px #1c33240a}
+h2{font-size:16px;margin:0 0 14px;color:var(--ink)}label{display:block;font-size:12px;font-weight:650;color:#53615b;margin:12px 0 5px}
+input,textarea,select{width:100%;border:1px solid #d6ded9;border-radius:8px;padding:10px;font:inherit;background:white;color:#202824}
+textarea{min-height:65px;resize:vertical}.row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+button{border:0;border-radius:9px;padding:11px 14px;font-weight:650;cursor:pointer;background:var(--ink);color:white}
+button.secondary{background:#e9efeb;color:var(--ink)}button.danger{background:#fbe9e7;color:#9c3329}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.item-edit{border:1px solid var(--line);border-radius:10px;padding:10px;margin:10px 0}
+.invoice{padding:34px;min-height:700px}.inv-top{display:flex;justify-content:space-between;gap:20px;border-bottom:2px solid var(--ink);padding-bottom:22px}
+.brand{display:flex;gap:14px;align-items:center}.logo{width:76px;height:76px;object-fit:contain;border:1px dashed #ccd6d0;border-radius:8px;padding:4px}
+.brand h1{font-size:20px;letter-spacing:.08em;margin:0;color:var(--ink)}.brand p,.muted{color:var(--muted);font-size:12px;margin:3px 0}
+.inv-title{text-align:right}.inv-title h2{font-size:28px;letter-spacing:.12em;margin:0}.inv-title p{margin:2px 0;color:var(--muted);font-size:12px}
+.info{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding:22px 0}.info h3{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin:0 0 7px}.info strong{display:block}
+table{width:100%;border-collapse:collapse;margin:10px 0 0}th{text-align:left;background:#eff3f0;color:var(--ink);font-size:11px;text-transform:uppercase;letter-spacing:.05em;padding:10px 8px}td{padding:11px 8px;border-bottom:1px solid var(--line);font-size:13px}td.num,th.num{text-align:right}.totals{width:min(300px,100%);margin:18px 0 0 auto}.totals div{display:flex;justify-content:space-between;padding:5px 0;font-size:13px}.totals .grand{border-top:2px solid var(--ink);margin-top:7px;padding-top:12px;font-size:17px;font-weight:750;color:var(--ink)}
+.notes{margin-top:28px;border-top:1px solid var(--line);padding-top:15px;font-size:12px;color:var(--muted);white-space:pre-wrap}.sign{margin:34px 0 0 auto;text-align:center;width:190px;font-size:12px}.sign .line{border-top:1px solid #9ba8a1;margin-top:55px;padding-top:6px}
+@media(max-width:800px){main{grid-template-columns:1fr}.invoice{padding:20px;min-height:0}.inv-top{flex-direction:column}.inv-title{text-align:left}.info{gap:10px}}
+@media print{body{background:white}.no-print,header,main>.panel{display:none!important}main{display:block;margin:0;padding:0;max-width:none}.invoice{border:0;box-shadow:none;border-radius:0;padding:12mm;min-height:0}.inv-top{break-inside:avoid}button{display:none}}
+</style>
+</head>
+<body>
+<header class="no-print"><div><strong>NANDUR NUANSA</strong><br><span>INVOICE GENERATOR · PWA</span></div><span>Buat invoice dan simpan sebagai PDF</span></header>
+<main>
+<section class="panel no-print">
+<h2>Data Invoice</h2>
+<label>Logo usaha (PNG/JPG/SVG)</label><input id="logoInput" type="file" accept="image/*">
+<label>Nama usaha</label><input id="business" value="Nandur Nuansa">
+<label>Kontak / alamat</label><textarea id="businessInfo">Wedding Content Creator · Way Kanan, Lampung</textarea>
+<div class="row"><div><label>Nomor invoice</label><input id="number" value="NN-INV-001"></div><div><label>Tanggal</label><input id="date" type="date"></div></div>
+<label>Ditagihkan kepada</label><input id="client" placeholder="Nama klien">
+<label>Kontak / alamat klien</label><textarea id="clientInfo" placeholder="Nomor WhatsApp atau alamat"></textarea>
+<h2 style="margin-top:22px">Rincian Layanan</h2>
+<div id="items"></div>
+<button class="secondary" id="addItem" type="button">+ Tambah item</button>
+<div class="row"><div><label>Diskon (Rp)</label><input id="discount" type="number" min="0" value="0"></div><div><label>DP / sudah dibayar (Rp)</label><input id="paid" type="number" min="0" value="0"></div></div>
+<label>Catatan / metode pembayaran</label><textarea id="notes">Terima kasih telah mempercayakan momen spesial Anda kepada Nandur Nuansa.</textarea>
+<div class="actions"><button id="printBtn" type="button">Simpan / Cetak PDF</button><button class="secondary" id="resetBtn" type="button">Reset</button></div>
+<p class="muted">Pilih “Save as PDF / Simpan sebagai PDF” pada dialog cetak.</p>
+</section>
+<section class="invoice" id="invoice">
+<div class="inv-top"><div class="brand"><img id="logoPreview" class="logo" src="icon.svg" alt="Logo"><div><h1 id="pBusiness">Nandur Nuansa</h1><p id="pBusinessInfo">Wedding Content Creator · Way Kanan, Lampung</p></div></div><div class="inv-title"><h2>INVOICE</h2><p id="pNumber">NN-INV-001</p><p id="pDate"></p></div></div>
+<div class="info"><div><h3>Ditagihkan kepada</h3><strong id="pClient">—</strong><div class="muted" id="pClientInfo"></div></div><div><h3>Rincian pembayaran</h3><div class="muted">Mohon periksa rincian layanan dan total tagihan berikut.</div></div></div>
+<table><thead><tr><th>Deskripsi</th><th class="num">Qty</th><th class="num">Harga</th><th class="num">Jumlah</th></tr></thead><tbody id="pItems"></tbody></table>
+<div class="totals"><div><span>Subtotal</span><strong id="pSubtotal">Rp0</strong></div><div><span>Diskon</span><strong id="pDiscount">Rp0</strong></div><div class="grand"><span>Total</span><strong id="pTotal">Rp0</strong></div><div><span>Sudah dibayar</span><strong id="pPaid">Rp0</strong></div><div><span>Sisa pembayaran</span><strong id="pDue">Rp0</strong></div></div>
+<div class="notes" id="pNotes"></div><div class="sign"><div>Hormat kami,</div><div class="line" id="pSign">Nandur Nuansa</div></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id), rupiah=n=>'Rp'+(Number(n)||0).toLocaleString('id-ID');
+let itemCount=0, logoData='';
+function addItem(desc='',qty=1,price=0){const id=++itemCount,el=document.createElement('div');el.className='item-edit';el.innerHTML=`<div class="row"><div><label>Nama layanan</label><input class="desc" value="${desc}" placeholder="Contoh: Wedding Content Creator"></div><div><label>Qty</label><input class="qty" type="number" min="1" value="${qty}"></div></div><div class="row"><div><label>Harga satuan (Rp)</label><input class="price" type="number" min="0" value="${price}"></div><div style="display:flex;align-items:end"><button class="danger remove" type="button" style="width:100%">Hapus item</button></div></div>`;$('items').appendChild(el);el.querySelectorAll('input').forEach(x=>x.addEventListener('input',render));el.querySelector('.remove').onclick=()=>{el.remove();render()};render()}
+function render(){ $('pBusiness').textContent=$('business').value||'Nama Usaha';$('pBusinessInfo').textContent=$('businessInfo').value;$('pNumber').textContent=$('number').value;$('pDate').textContent=$('date').value?new Date($('date').value+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}):'';
+$('pClient').textContent=$('client').value||'—';$('pClientInfo').textContent=$('clientInfo').value;$('pNotes').textContent=$('notes').value;$('pSign').textContent=$('business').value||'';
+let subtotal=0;$('pItems').innerHTML='';document.querySelectorAll('.item-edit').forEach(el=>{let d=el.querySelector('.desc').value||'Layanan',q=Math.max(1,+el.querySelector('.qty').value||1),p=Math.max(0,+el.querySelector('.price').value||0),s=q*p;subtotal+=s;let tr=document.createElement('tr');[d,q.toLocaleString('id-ID'),rupiah(p),rupiah(s)].forEach((v,i)=>{let td=document.createElement('td');td.textContent=v;if(i)td.className='num';tr.appendChild(td)});$('pItems').appendChild(tr)});
+let disc=Math.max(0,+$('discount').value||0),paid=Math.max(0,+$('paid').value||0),total=Math.max(0,subtotal-disc);$('pSubtotal').textContent=rupiah(subtotal);$('pDiscount').textContent=rupiah(disc);$('pTotal').textContent=rupiah(total);$('pPaid').textContent=rupiah(paid);$('pDue').textContent=rupiah(Math.max(0,total-paid))}
+['business','businessInfo','number','date','client','clientInfo','discount','paid','notes'].forEach(id=>$(id).addEventListener('input',render));
+$('addItem').onclick=()=>addItem();$('printBtn').onclick=()=>window.print();$('resetBtn').onclick=()=>{if(confirm('Hapus seluruh data invoice?'))location.reload()};
+$('logoInput').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$('logoPreview').src=r.result};r.readAsDataURL(f)};
+$('date').value=new Date().toISOString().slice(0,10);addItem('Wedding Content Creator',1,500000);render();
+if('serviceWorker'in navigator && location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+</script>
+</body></html>
